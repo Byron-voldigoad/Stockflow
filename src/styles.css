@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Google Fonts - Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --color-primary-900: 12, 74, 110;
+  --color-dark-800: 30, 41, 59;
+}
+
+/* Base styles */
+body {
+  @apply font-sans bg-slate-50 text-slate-900 antialiased overflow-x-hidden;
+}
+
+/* Pro Card Utilities */
+.glass-panel {
+  @apply bg-white border border-slate-200 shadow-sm;
+}
+
+.glass-card {
+  @apply bg-white rounded-xl shadow-sm border border-slate-200 transition-all duration-300 hover:shadow-md;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-slate-400 transition-colors;
+}

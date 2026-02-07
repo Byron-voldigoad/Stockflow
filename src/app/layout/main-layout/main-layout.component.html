@@ -1,0 +1,87 @@
+<div class="flex h-screen overflow-hidden bg-slate-50">
+
+    <!-- Sidebar (Pro Light) -->
+    <aside
+        class="fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col bg-white border-r border-slate-200"
+        [ngClass]="{'translate-x-0': isSidebarOpen, '-translate-x-full': !isSidebarOpen}">
+
+        <!-- Sidebar Backdrop (Mobile only) -->
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm lg:hidden z-[-1]" (click)="toggleSidebar()"></div>
+
+        <!-- Sidebar Content -->
+        <div class="relative flex flex-col h-full z-10">
+            <!-- Logo -->
+            <div class="flex items-center h-20 px-6 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-slate-800 tracking-tight">StockFlow</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto custom-scrollbar">
+                @for (item of navItems; track item.label) {
+                <a [routerLink]="item.path" routerLinkActive="bg-primary-50 text-primary-700"
+                    class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 group">
+                    <span class="material-icons-outlined text-xl transition-colors duration-200"
+                        [class.text-primary-600]="item.path === '/dashboard'" routerLinkActive="text-primary-600">{{
+                        item.icon }}</span>
+                    <span>{{ item.label }}</span>
+                </a>
+                }
+            </nav>
+
+            <!-- User Profile (Bottom) -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+                <div class="flex items-center gap-3 mb-3 px-2">
+                    <div
+                        class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 font-bold shadow-sm">
+                        JD
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 truncate">John Doe</p>
+                        <p class="text-xs text-slate-500 truncate">Administrateur</p>
+                    </div>
+                </div>
+                <button (click)="logout()"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-slate-500 hover:text-danger hover:bg-danger/5 rounded-lg transition-colors">
+                    <span class="material-icons-outlined text-sm">logout</span>
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col relative min-w-0 overflow-hidden">
+
+        <!-- Header (Mobile Only) -->
+        <header
+            class="flex lg:hidden items-center justify-between h-16 px-4 border-b border-slate-200 bg-white sticky top-0 z-40">
+            <button (click)="toggleSidebar()"
+                class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                <span class="material-icons-outlined">menu</span>
+            </button>
+            <span class="text-lg font-bold text-slate-800">StockFlow</span>
+            <div class="w-10"></div>
+        </header>
+
+        <!-- Main Content (Scrollable) -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-4 lg:p-8 scroll-smooth bg-slate-50">
+            <div class="max-w-7xl mx-auto animate-fade-in-up pb-10">
+                <router-outlet></router-outlet>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Overlay -->
+    @if (isSidebarOpen) {
+    <div class="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm lg:hidden animate-fade-in"
+        (click)="toggleSidebar()"></div>
+    }
+</div>
