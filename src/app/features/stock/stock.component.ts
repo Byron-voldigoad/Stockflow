@@ -12,6 +12,7 @@ interface StockMovement {
     description: string;
     created_at: string;
     products: { name: string; sku: string };
+    profiles: { full_name: string; email: string };
 }
 
 interface Product {
@@ -55,14 +56,22 @@ export class StockComponent implements OnInit {
 
     async loadMovements() {
         try {
+            // Updated query to join profiles (user who made the movement)
             const { data, error } = await this.supabase.supabase
                 .from('stock_movements')
-                .select('*, products(name, sku)')
+                .select('*, products(name, sku), profiles(full_name, email)')
                 .order('created_at', { ascending: false })
                 .limit(50);
 
             if (error) throw error;
-            this.movements = data || [];
+
+            // Map data to handle potential single/array discrepancies in joins
+            this.movements = (data || []).map((m: any) => ({
+                ...m,
+                products: Array.isArray(m.products) ? m.products[0] : m.products,
+                profiles: Array.isArray(m.profiles) ? m.profiles[0] : m.profiles
+            }));
+
         } catch (error) {
             console.error('Error loading movements:', error);
         } finally {

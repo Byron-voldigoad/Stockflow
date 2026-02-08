@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SupabaseService } from '../../core/services/supabase.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 interface UserProfile {
     id: string;
@@ -22,11 +23,13 @@ export class UsersComponent implements OnInit {
     users: UserProfile[] = [];
     isLoading = true;
     showModal = false;
+    currentUserRole: string | null = null;
 
     userForm: FormGroup;
 
     constructor(
         private supabase: SupabaseService,
+        private authService: AuthService,
         private fb: FormBuilder
     ) {
         this.userForm = this.fb.group({
@@ -38,7 +41,23 @@ export class UsersComponent implements OnInit {
     }
 
     async ngOnInit() {
-        await this.loadUsers();
+        await Promise.all([
+            this.loadUsers(),
+            this.loadCurrentUserRole()
+        ]);
+    }
+
+    async loadCurrentUserRole() {
+        const userId = this.authService.user?.id;
+        if (!userId) return;
+
+        const { data } = await this.supabase.supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', userId)
+            .single();
+
+        this.currentUserRole = data?.role;
     }
 
     async loadUsers() {
@@ -68,14 +87,20 @@ export class UsersComponent implements OnInit {
     }
 
     async createUser() {
+        if (this.currentUserRole !== 'admin') {
+            alert("Seul un administrateur peut créer des utilisateurs.");
+            return;
+        }
+
         if (this.userForm.invalid) return;
 
-        const { email, password, full_name, role } = this.userForm.value;
+        const full_name = this.userForm.value.full_name?.trim();
+        const email = this.userForm.value.email?.trim();
+        const password = this.userForm.value.password;
+        const role = this.userForm.value.role;
 
         try {
-            // Create user via Supabase Auth Admin API (requires service_role key on backend)
-            // For frontend, we use signUp with metadata - the trigger will create the profile
-            const { error } = await this.supabase.supabase.auth.signUp({
+            const { error, data } = await this.supabase.supabase.auth.signUp({
                 email,
                 password,
                 options: {
@@ -85,16 +110,21 @@ export class UsersComponent implements OnInit {
 
             if (error) throw error;
 
-            alert('Utilisateur créé. Un email de confirmation a été envoyé.');
+            alert('Utilisateur créé avec succès !');
             this.closeModal();
             await this.loadUsers();
+
         } catch (error: any) {
             console.error('Error creating user:', error);
-            alert('Erreur: ' + error.message);
+            alert('Erreur: ' + (error.message || error.error_description || error));
         }
     }
 
     async updateRole(userId: string, newRole: string) {
+        if (this.currentUserRole !== 'admin') {
+            alert("Action non autorisée.");
+            return;
+        }
         try {
             await this.supabase.supabase
                 .from('profiles')

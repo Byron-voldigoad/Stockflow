@@ -41,6 +41,8 @@
                         <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Quantité</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            Utilisateur</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Raison</th>
                     </tr>
                 </thead>
@@ -63,6 +65,9 @@
                         <td class="px-6 py-4 font-bold text-sm"
                             [class]="movement.type === 'IN' ? 'text-success' : 'text-danger'">
                             {{ movement.type === 'IN' ? '+' : '-' }}{{ movement.quantity }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-900">
+                            {{ movement.profiles?.full_name || movement.profiles?.email || 'Inconnu' }}
                         </td>
                         <td class="px-6 py-4 text-sm text-slate-500 italic">{{ movement.description || '-' }}</td>
                     </tr>

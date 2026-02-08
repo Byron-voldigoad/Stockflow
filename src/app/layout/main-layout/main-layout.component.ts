@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { SettingsService, AppSettings } from '../../core/services/settings.service';
+import { SupabaseService } from '../../core/services/supabase.service';
 
 @Component({
     selector: 'app-main-layout',
@@ -10,8 +12,10 @@ import { AuthService } from '../../core/auth/auth.service';
     templateUrl: './main-layout.component.html',
     styleUrl: './main-layout.component.css'
 })
-export class MainLayoutComponent {
+export class MainLayoutComponent implements OnInit {
     isSidebarOpen = true;
+    settings: AppSettings | null = null;
+    userProfile: any = null;
 
     navItems = [
         { path: '/dashboard', label: 'Tableau de bord', icon: 'dashboard' },
@@ -22,7 +26,40 @@ export class MainLayoutComponent {
         { path: '/settings', label: 'Paramètres', icon: 'settings' }
     ];
 
-    constructor(private authService: AuthService) { }
+    constructor(
+        private authService: AuthService,
+        private settingsService: SettingsService,
+        private supabase: SupabaseService
+    ) { }
+
+    async ngOnInit() {
+        this.settingsService.settings$.subscribe(settings => {
+            this.settings = settings;
+        });
+
+        await this.loadUserProfile();
+    }
+
+    async loadUserProfile() {
+        try {
+            const { data: { user } } = await this.supabase.supabase.auth.getUser();
+            if (user) {
+                const { data: profile } = await this.supabase.supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .single();
+
+                this.userProfile = profile || { email: user.email };
+                // Fallback if full_name is empty
+                if (!this.userProfile.full_name) {
+                    this.userProfile.full_name = user.email?.split('@')[0];
+                }
+            }
+        } catch (error) {
+            console.error('Error loading user profile', error);
+        }
+    }
 
     toggleSidebar() {
         this.isSidebarOpen = !this.isSidebarOpen;

@@ -5,19 +5,29 @@
         <p class="text-slate-500 mt-1">Organisez vos produits efficacement</p>
     </div>
 
-    <!-- Add Category -->
+    <!-- Add/Edit Category -->
     <div class="glass-card p-6 flex flex-col md:flex-row gap-4 items-center">
         <div class="relative flex-1 w-full">
-            <input type="text" [(ngModel)]="newCategoryName" placeholder="Nom de la nouvelle catégorie..."
-                (keydown.enter)="addCategory()"
+            <input type="text" [(ngModel)]="newCategoryName"
+                [placeholder]="editingCategoryId ? 'Modifier le nom...' : 'Nom de la nouvelle catégorie...'"
+                (keydown.enter)="saveCategory()"
                 class="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" />
         </div>
-        <button (click)="addCategory()" [disabled]="!newCategoryName.trim()"
+
+        @if (editingCategoryId) {
+        <button (click)="cancelEditing()"
+            class="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl transition-all w-full md:w-auto">
+            Annuler
+        </button>
+        }
+
+        <button (click)="saveCategory()" [disabled]="!newCategoryName.trim()"
             class="px-6 py-3.5 bg-primary-600 hover:bg-primary-700 disabled:bg-slate-300 text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary-600/20 w-full md:w-auto flex items-center justify-center gap-2 transform active:scale-95">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    [attr.d]="editingCategoryId ? 'M5 13l4 4L19 7' : 'M12 4v16m8-8H4'" />
             </svg>
-            Ajouter la catégorie
+            {{ editingCategoryId ? 'Modifier' : 'Ajouter' }}
         </button>
     </div>
 
@@ -37,7 +47,8 @@
         } @else {
         <div class="divide-y divide-slate-100">
             @for (category of categories; track category.id) {
-            <div class="flex items-center justify-between p-5 hover:bg-slate-50 transition-colors group">
+            <div class="flex items-center justify-between p-5 hover:bg-slate-50 transition-colors group"
+                [class.bg-slate-50]="editingCategoryId === category.id">
                 <div class="flex items-center gap-4">
                     <div
                         class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-lg border border-primary-100">
@@ -54,14 +65,24 @@
                     </div>
                 </div>
 
-                <button (click)="deleteCategory(category.id)"
-                    class="p-2.5 text-slate-400 hover:text-danger hover:bg-white rounded-xl transition-colors border border-transparent hover:border-slate-200 shadow-sm opacity-0 group-hover:opacity-100"
-                    title="Supprimer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button (click)="startEditing(category)"
+                        class="p-2.5 text-slate-400 hover:text-primary-600 hover:bg-white rounded-xl transition-colors border border-transparent hover:border-slate-200 shadow-sm"
+                        title="Modifier">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </button>
+                    <button (click)="deleteCategory(category.id)"
+                        class="p-2.5 text-slate-400 hover:text-danger hover:bg-white rounded-xl transition-colors border border-transparent hover:border-slate-200 shadow-sm"
+                        title="Supprimer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
             </div>
             }
         </div>

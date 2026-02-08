@@ -1,177 +1,213 @@
-<div class="space-y-8 animate-fade-in-up">
+<div class="space-y-8 animate-fade-in-up pb-10">
     <!-- Page Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Tableau de bord</h1>
             <p class="text-slate-500 mt-1">Vue d'ensemble de votre activité en temps réel</p>
         </div>
-        <div class="px-4 py-2 bg-white rounded-lg text-slate-600 text-sm font-medium border border-slate-200 shadow-sm">
+        <div
+            class="px-4 py-2 bg-white rounded-lg text-slate-600 text-sm font-medium border border-slate-200 shadow-sm flex items-center gap-2">
+            <span class="material-icons-outlined text-lg">calendar_today</span>
             {{ today | date:'fullDate' }}
         </div>
     </div>
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Total Products -->
-        <div class="glass-card p-6 relative overflow-hidden group">
-            <div
-                class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
-                <svg class="w-24 h-24 text-primary-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                        d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
-                </svg>
-            </div>
-            <div class="relative z-10">
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Total Produits</p>
-                <div class="flex items-end gap-3 mt-2">
-                    <p class="text-4xl font-bold text-slate-900">{{ stats.totalProducts }}</p>
-                    <span
-                        class="text-sm text-success font-medium mb-1 flex items-center bg-success/10 px-2 py-0.5 rounded-full">
-                        <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                        </svg>
-                        Actifs
-                    </span>
+        <!-- Products Card -->
+        <div class="glass-card p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider">Catalogue</p>
+                    <h3 class="text-4xl font-extrabold text-slate-900 mt-2">{{ stats.totalProducts }}</h3>
+                    <div class="flex items-center mt-2 text-sm text-success bg-success/5 px-2 py-1 rounded-md w-fit">
+                        <span class="material-icons-outlined text-xs mr-1">arrow_upward</span>
+                        <span class="font-medium">Produits actifs</span>
+                    </div>
+                </div>
+                <div
+                    class="w-12 h-12 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center shadow-inner">
+                    <span class="material-icons-outlined text-2xl">inventory_2</span>
                 </div>
             </div>
+            <span
+                class="material-icons-outlined absolute -bottom-4 -right-4 text-9xl text-slate-100/50 group-hover:scale-110 transition-transform duration-500 z-0">inventory_2</span>
         </div>
 
-        <!-- Low Stock Alert -->
-        <div class="glass-card p-6 relative overflow-hidden group">
-            <div
-                class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
-                <svg class="w-24 h-24 text-danger" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                        clip-rule="evenodd" />
-                </svg>
+        <!-- Movements Card -->
+        <div class="glass-card p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider">Activité 24h</p>
+                    <h3 class="text-4xl font-extrabold text-slate-900 mt-2">{{ stats.totalMovementsToday }}</h3>
+                    <div class="flex items-center mt-2 text-sm text-slate-500 bg-slate-100 px-2 py-1 rounded-md w-fit">
+                        <span class="material-icons-outlined text-xs mr-1">history</span>
+                        <span class="font-medium">Mouvements récents</span>
+                    </div>
+                </div>
+                <div
+                    class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shadow-inner">
+                    <span class="material-icons-outlined text-2xl">swap_horiz</span>
+                </div>
             </div>
-            <div class="relative z-10">
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Stock Critique</p>
-                <div class="flex items-end gap-3 mt-2">
-                    <p class="text-4xl font-bold" [class.text-danger]="stats.lowStockProducts > 0"
+            <span
+                class="material-icons-outlined absolute -bottom-4 -right-4 text-9xl text-slate-100/50 group-hover:scale-110 transition-transform duration-500 z-0">swap_horiz</span>
+        </div>
+
+        <!-- Alerts Card -->
+        <div class="glass-card p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider">Alertes Stock</p>
+                    <h3 class="text-4xl font-extrabold mt-2" [class.text-danger]="stats.lowStockProducts > 0"
                         [class.text-slate-900]="stats.lowStockProducts === 0">
                         {{ stats.lowStockProducts }}
-                    </p>
+                    </h3>
                     @if(stats.lowStockProducts > 0) {
-                    <span
-                        class="text-sm text-danger font-medium mb-1 flex items-center bg-danger/10 px-2 py-0.5 rounded-full animate-pulse">
-                        Action requise
-                    </span>
+                    <div
+                        class="flex items-center mt-2 text-sm text-danger bg-danger/5 px-2 py-1 rounded-md w-fit animate-pulse">
+                        <span class="material-icons-outlined text-xs mr-1">warning</span>
+                        <span class="font-medium">Attention requise</span>
+                    </div>
                     } @else {
-                    <span
-                        class="text-sm text-success font-medium mb-1 flex items-center bg-success/10 px-2 py-0.5 rounded-full">
-                        Tout est ok
-                    </span>
+                    <div class="flex items-center mt-2 text-sm text-success bg-success/5 px-2 py-1 rounded-md w-fit">
+                        <span class="material-icons-outlined text-xs mr-1">check_circle</span>
+                        <span class="font-medium">Stock sain</span>
+                    </div>
+                    }
+                </div>
+                <div
+                    class="w-12 h-12 rounded-xl bg-danger/10 text-danger flex items-center justify-center shadow-inner">
+                    <span class="material-icons-outlined text-2xl">notifications_active</span>
+                </div>
+            </div>
+            <span
+                class="material-icons-outlined absolute -bottom-4 -right-4 text-9xl text-slate-100/50 group-hover:scale-110 transition-transform duration-500 z-0">notifications_active</span>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Line Chart -->
+        <div class="glass-card p-6 lg:col-span-2 flex flex-col">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Activité Stock</h3>
+                    <p class="text-sm text-slate-500">Entrées vs Sorties (7 derniers jours)</p>
+                </div>
+            </div>
+            <div class="flex-1 w-full min-h-[300px]">
+                <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'">
+                </canvas>
+            </div>
+        </div>
+
+        <!-- Doughnut Chart -->
+        <div class="glass-card p-6 flex flex-col">
+            <div class="mb-6">
+                <h3 class="text-lg font-bold text-slate-900">Répartition</h3>
+                <p class="text-sm text-slate-500">Produits par catégorie</p>
+            </div>
+            <div class="flex-1 w-full min-h-[300px] flex items-center justify-center">
+                <canvas baseChart [data]="doughnutChartData" [options]="doughnutChartOptions" [type]="'doughnut'">
+                </canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Low Stock Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Recent Transactions -->
+        <div class="glass-card overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">Derniers Mouvements</h3>
+                <a routerLink="/stock" class="text-sm text-primary-600 hover:text-primary-700 font-medium">Tout voir</a>
+            </div>
+            <div class="flex-1 overflow-y-auto max-h-[400px]">
+                @if (recentMovements.length === 0) {
+                <div class="p-8 text-center text-slate-400 text-sm">Aucune activité récente.</div>
+                }
+                <div class="divide-y divide-slate-100">
+                    @for (move of recentMovements; track move.id) {
+                    <div class="p-4 hover:bg-slate-50 transition-colors flex items-center justify-between group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                                [class.bg-success-10]="move.type === 'IN'" [class.text-success]="move.type === 'IN'"
+                                [class.bg-danger-10]="move.type === 'OUT'" [class.text-danger]="move.type === 'OUT'"
+                                [ngClass]="{'bg-success/10': move.type === 'IN', 'bg-danger/10': move.type === 'OUT'}">
+                                <span class="material-icons-outlined">
+                                    {{ move.type === 'IN' ? 'arrow_downward' : 'arrow_upward' }}
+                                </span>
+                            </div>
+                            <div>
+                                <p
+                                    class="text-sm font-semibold text-slate-900 group-hover:text-primary-600 transition-colors">
+                                    {{ move.product?.name || 'Produit inconnu' }}
+                                </p>
+                                <p class="text-xs text-slate-500">
+                                    par {{ move.user?.full_name || 'Utilisateur' }} • {{ move.created_at |
+                                    date:'shortTime' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold font-mono" [class.text-success]="move.type === 'IN'"
+                                [class.text-danger]="move.type === 'OUT'">
+                                {{ move.type === 'IN' ? '+' : '-' }}{{ move.quantity }}
+                            </span>
+                        </div>
+                    </div>
                     }
                 </div>
             </div>
         </div>
 
-        <!-- Today's Movements -->
-        <div class="glass-card p-6 relative overflow-hidden group">
-            <div
-                class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
-                <svg class="w-24 h-24 text-warning" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                        d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z" />
-                </svg>
-            </div>
-            <div class="relative z-10">
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wider">Mouvements (24h)</p>
-                <div class="flex items-end gap-3 mt-2">
-                    <p class="text-4xl font-bold text-slate-900">{{ stats.totalMovementsToday }}</p>
-                    <span
-                        class="text-sm text-slate-500 font-medium mb-1 flex items-center bg-slate-100 px-2 py-0.5 rounded-full">
-                        Dernières 24h
-                    </span>
+        <!-- Low Stock Alerts -->
+        <div class="glass-card overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-bold text-slate-900">Ruptures Imminentes</h3>
+                    @if (stats.lowStockProducts > 0) {
+                    <span class="w-2 h-2 rounded-full bg-danger animate-pulse"></span>
+                    }
                 </div>
+                <a routerLink="/products" class="text-sm text-primary-600 hover:text-primary-700 font-medium">Gérer</a>
             </div>
-        </div>
-    </div>
-
-    <!-- Low Stock Table -->
-    @if (stats.lowStockProducts > 0) {
-    <div class="glass-card overflow-hidden">
-        <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="p-2 bg-danger/10 rounded-lg text-danger">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
+            <div class="flex-1 overflow-y-auto max-h-[400px]">
+                @if (lowStockProducts.length === 0) {
+                <div class="p-8 text-center flex flex-col items-center">
+                    <div
+                        class="w-12 h-12 bg-success/10 text-success rounded-full flex items-center justify-center mb-3">
+                        <span class="material-icons-outlined">check</span>
+                    </div>
+                    <p class="text-slate-600 font-medium">Tout est sous contrôle !</p>
+                    <p class="text-slate-400 text-sm mt-1">Aucun produit en rupture.</p>
                 </div>
-                <h2 class="text-lg font-bold text-slate-900">Attention : Ruptures de stock imminentes</h2>
-            </div>
-            <button class="text-sm text-primary-600 hover:text-primary-700 font-medium hover:underline">
-                Voir tout l'inventaire &rarr;
-            </button>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-slate-50">
-                    <tr>
-                        <th class="px-8 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            SKU</th>
-                        <th class="px-8 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            Produit</th>
-                        <th class="px-8 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            Stock</th>
-                        <th class="px-8 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
+                }
+                <div class="divide-y divide-slate-100">
                     @for (product of lowStockProducts; track product.id) {
-                    <tr class="hover:bg-slate-50 transition-colors group">
-                        <td class="px-8 py-4">
-                            <span class="font-mono text-xs font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded">
-                                {{ product.sku }}
-                            </span>
-                        </td>
-                        <td class="px-8 py-4">
-                            <div
-                                class="text-sm font-semibold text-slate-900 group-hover:text-primary-600 transition-colors">
-                                {{ product.name }}
+                    <div class="p-4 hover:bg-slate-50 transition-colors flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">{{ product.name }}</p>
+                            <span class="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{{
+                                product.sku }}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <p class="text-sm font-bold text-slate-900">{{ product.current_stock }}</p>
+                                <p class="text-xs text-slate-400">min: {{ product.min_stock_threshold }}</p>
                             </div>
-                        </td>
-                        <td class="px-8 py-4">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-slate-900">{{ product.current_stock }}</span>
-                                <span class="text-xs text-slate-400">/ {{ product.min_stock_threshold }} min</span>
+                            <div class="w-1.5 h-10 bg-slate-100 rounded-full overflow-hidden relative">
+                                <div class="absolute bottom-0 w-full bg-danger rounded-full"
+                                    [style.height.%]="(product.current_stock / product.min_stock_threshold) * 100">
+                                </div>
                             </div>
-                            <div class="w-24 h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
-                                <div class="h-full bg-danger rounded-full"
-                                    [style.width.%]="(product.current_stock / product.min_stock_threshold) * 100"></div>
-                            </div>
-                        </td>
-                        <td class="px-8 py-4">
-                            <span
-                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger/10 text-danger border border-danger/20">
-                                Critique
-                            </span>
-                        </td>
-                    </tr>
+                        </div>
+                    </div>
                     }
-                </tbody>
-            </table>
+                </div>
+            </div>
         </div>
     </div>
-    }
-
-    <!-- Empty State / Loading -->
-    @if (isLoading) {
-    <div class="flex items-center justify-center py-20">
-        <div class="flex flex-col items-center gap-4">
-            <svg class="animate-spin h-10 w-10 text-primary-500" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                </path>
-            </svg>
-            <p class="text-slate-400 text-sm animate-pulse">Chargement des données...</p>
-        </div>
-    </div>
-    }
 </div>

@@ -16,6 +16,8 @@ export class CategoriesComponent implements OnInit {
     newCategoryName = '';
     isLoading = true;
 
+    editingCategoryId: string | null = null;
+
     constructor(private supabase: SupabaseService) { }
 
     async ngOnInit() {
@@ -39,22 +41,45 @@ export class CategoriesComponent implements OnInit {
         }
     }
 
-    async addCategory() {
+    async saveCategory() {
         if (!this.newCategoryName.trim()) return;
 
         try {
-            const { error } = await this.supabase.supabase
-                .from('categories')
-                .insert([{ name: this.newCategoryName.trim() }]);
+            if (this.editingCategoryId) {
+                // Update
+                const { error } = await this.supabase.supabase
+                    .from('categories')
+                    .update({ name: this.newCategoryName.trim() })
+                    .eq('id', this.editingCategoryId);
+                if (error) throw error;
+            } else {
+                // Create
+                const { error } = await this.supabase.supabase
+                    .from('categories')
+                    .insert([{ name: this.newCategoryName.trim() }]);
+                if (error) throw error;
+            }
 
-            if (error) throw error;
-
-            this.newCategoryName = '';
+            this.resetForm();
             await this.loadCategories();
         } catch (error) {
-            console.error('Error adding category:', error);
-            alert('Erreur: Impossible d\'ajouter cette catégorie (elle existe peut-être déjà).');
+            console.error('Error saving category:', error);
+            alert('Erreur lors de la sauvegarde.');
         }
+    }
+
+    startEditing(category: Category) {
+        this.newCategoryName = category.name;
+        this.editingCategoryId = category.id;
+    }
+
+    cancelEditing() {
+        this.resetForm();
+    }
+
+    private resetForm() {
+        this.newCategoryName = '';
+        this.editingCategoryId = null;
     }
 
     async deleteCategory(id: string) {

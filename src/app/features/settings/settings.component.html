@@ -14,6 +14,7 @@
     </div>
     } @else {
     <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="max-w-4xl space-y-8">
+
         <!-- General Settings -->
         <div class="glass-card p-8">
             <div class="flex items-center gap-4 mb-6 border-b border-slate-100 pb-4">
@@ -27,8 +28,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">Général</h2>
-                    <p class="text-sm text-slate-500">Informations de base de l'application</p>
+                    <h2 class="text-xl font-bold text-slate-900">Général & Branding</h2>
+                    <p class="text-sm text-slate-500">Personnalisez l'identité visuelle de StockFlow</p>
                 </div>
             </div>
 
@@ -39,27 +40,144 @@
                     <input formControlName="app_name" type="text" placeholder="StockFlow"
                         class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" />
                 </div>
+
+                <div class="col-span-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Logo</label>
+                    <div class="flex items-start gap-6">
+                        <div
+                            class="relative w-24 h-24 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                            @if (logoPreview) {
+                            <img [src]="logoPreview" class="w-full h-full object-contain p-2">
+                            } @else {
+                            <span class="text-xs text-slate-400">Aucun</span>
+                            }
+                        </div>
+                        <div class="flex-1 space-y-4">
+                            <!-- File Input -->
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Télécharger une image</label>
+                                <input type="file" (change)="onFileSelected($event, 'logo')" accept="image/*" class="block w-full text-sm text-slate-500
+                                    file:mr-4 file:py-2 file:px-4
+                                    file:rounded-lg file:border-0
+                                    file:text-sm file:font-semibold
+                                    file:bg-primary-50 file:text-primary-700
+                                    hover:file:bg-primary-100
+                                    cursor-pointer
+                                " />
+                            </div>
+                            <!-- URL Input -->
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ou coller une URL</label>
+                                <input formControlName="logo_url" type="url" placeholder="https://..."
+                                    (input)="logoPreview = settingsForm.get('logo_url')?.value"
+                                    class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-primary-500 outline-none transition-all" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Texte du
+                        Footer</label>
+                    <textarea formControlName="footer_text" rows="2"
+                        placeholder="© 2024 StockFlow. Tous droits réservés."
+                        class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all resize-none"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Configuration -->
+        <div class="glass-card p-8">
+            <div class="flex items-center gap-4 mb-6 border-b border-slate-100 pb-4">
+                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">URL du
-                        Logo</label>
-                    <input formControlName="logo_url" type="url" placeholder="https://example.com/logo.png"
-                        class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" />
+                    <h2 class="text-xl font-bold text-slate-900">Page de Connexion</h2>
+                    <p class="text-sm text-slate-500">Personnalisez l'apparence de l'écran de connexion</p>
                 </div>
             </div>
 
-            <div class="mt-6">
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Texte du
-                    Footer</label>
-                <textarea formControlName="footer_text" rows="2" placeholder="© 2024 StockFlow. Tous droits réservés."
-                    class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all resize-none"></textarea>
+            <div class="space-y-6">
+                <div class="grid gap-6 md:grid-cols-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Titre de
+                            bienvenue</label>
+                        <input formControlName="login_title" type="text" placeholder="Bienvenue sur StockFlow"
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" />
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Sous-titre
+                            / Message</label>
+                        <input formControlName="login_subtitle" type="text"
+                            placeholder="Gérez votre stock avec élégance."
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Image
+                        d'illustration (Droite)</label>
+                    <div class="flex flex-col gap-4">
+                        <div
+                            class="relative w-full h-64 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden shadow-sm group">
+                            @if (heroPreview) {
+                            <img [src]="heroPreview"
+                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                            } @else {
+                            <div class="flex items-center justify-center h-full text-slate-400 text-sm">Aperçu de
+                                l'image</div>
+                            }
+                        </div>
+
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <!-- File Input -->
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Télécharger une image</label>
+                                <input type="file" (change)="onFileSelected($event, 'hero')" accept="image/*" class="block w-full text-sm text-slate-500
+                                    file:mr-4 file:py-2 file:px-4
+                                    file:rounded-lg file:border-0
+                                    file:text-sm file:font-semibold
+                                    file:bg-primary-50 file:text-primary-700
+                                    hover:file:bg-primary-100
+                                    cursor-pointer
+                                " />
+                            </div>
+                            <!-- URL Input -->
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ou coller une URL</label>
+                                <input formControlName="hero_image_url" type="url" placeholder="https://..."
+                                    (input)="heroPreview = settingsForm.get('hero_image_url')?.value"
+                                    class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-primary-500 outline-none transition-all" />
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Image affichée sur la droite de l'écran de connexion.</p>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Submit Action -->
-        <div class="flex items-center justify-end gap-4 pt-4">
+        <div class="flex flex-col items-end gap-2 pt-4">
+            @if (uploadError) {
+            <span
+                class="text-danger text-sm font-medium flex items-center gap-2 bg-danger/10 px-4 py-2 rounded-lg animate-fade-in w-full justify-center text-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {{ uploadError }}
+            </span>
+            }
+
             @if (saveSuccess) {
             <span
-                class="text-success text-sm font-medium flex items-center gap-2 bg-success/10 px-4 py-2 rounded-lg animate-fade-in">
+                class="text-success text-sm font-medium flex items-center gap-2 bg-success/10 px-4 py-2 rounded-lg animate-fade-in w-full justify-center text-center">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
@@ -67,18 +185,22 @@
             </span>
             }
 
-            <button type="submit" [disabled]="isSaving"
-                class="px-8 py-3.5 bg-primary-600 hover:bg-primary-500 disabled:bg-primary-300 text-white font-bold rounded-xl shadow-lg shadow-primary-600/30 transition-all transform active:scale-95 flex items-center gap-2">
-                @if (isSaving) {
-                <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                </svg>
-                Enregistrement...
-                } @else {
-                Enregistrer les modifs
-                }
-            </button>
+            <div class="flex items-center justify-end w-full">
+                <button type="submit" [disabled]="isSaving || isUploading"
+                    class="px-8 py-3.5 bg-primary-600 hover:bg-primary-700 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-lg shadow-primary-600/30 transition-all transform active:scale-95 flex items-center gap-2">
+                    @if (isSaving || isUploading) {
+                    <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z">
+                        </path>
+                    </svg>
+                    {{ isUploading ? 'Téléversement...' : 'Enregistrement...' }}
+                    } @else {
+                    Enregistrer les modifications
+                    }
+                </button>
+            </div>
         </div>
     </form>
     }
