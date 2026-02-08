@@ -17,8 +17,9 @@ export class AuthService {
         this.loadSession();
 
         // Listen to auth state changes
-        this.supabaseService.supabase.auth.onAuthStateChange((event, session) => {
+        this.supabaseService.supabase.auth.onAuthStateChange(async (event, session) => {
             this._session.next(session);
+
             if (event === 'SIGNED_OUT') {
                 this.router.navigate(['/auth/login']);
             }
@@ -34,9 +35,19 @@ export class AuthService {
     }
 
     async loadSession() {
-        const { data } = await this.supabaseService.supabase.auth.getSession();
-        this._session.next(data.session);
+        try {
+            const { data, error } = await this.supabaseService.supabase.auth.getSession();
+            if (error) {
+                console.error('Error loading session:', error);
+                return;
+            }
+            this._session.next(data.session);
+        } catch (err) {
+            console.error('Unexpected error loading session:', err);
+        }
     }
+
+
 
     async signIn(email: string) {
         // Magic link for simplicity or password. The requirement says Email + Password.

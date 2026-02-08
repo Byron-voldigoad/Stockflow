@@ -22,8 +22,7 @@ export class MainLayoutComponent implements OnInit {
         { path: '/products', label: 'Produits', icon: 'inventory' },
         { path: '/categories', label: 'Catégories', icon: 'category' },
         { path: '/stock', label: 'Mouvements', icon: 'swap_horiz' },
-        { path: '/users', label: 'Utilisateurs', icon: 'people' },
-        { path: '/settings', label: 'Paramètres', icon: 'settings' }
+        { path: '/users', label: 'Utilisateurs', icon: 'people' }
     ];
 
     constructor(
@@ -51,9 +50,16 @@ export class MainLayoutComponent implements OnInit {
                     .single();
 
                 this.userProfile = profile || { email: user.email };
-                // Fallback if full_name is empty
-                if (!this.userProfile.full_name) {
-                    this.userProfile.full_name = user.email?.split('@')[0];
+
+                if (this.userProfile?.role === 'admin') {
+                    // Check and add Admin link
+                    if (!this.navItems.some(i => i.path === '/admin')) {
+                        this.navItems.push({ path: '/admin', label: 'Administration', icon: 'admin_panel_settings' });
+                    }
+                    // Check and add Settings link
+                    if (!this.navItems.some(i => i.path === '/settings')) {
+                        this.navItems.push({ path: '/settings', label: 'Paramètres', icon: 'settings' });
+                    }
                 }
             }
         } catch (error) {

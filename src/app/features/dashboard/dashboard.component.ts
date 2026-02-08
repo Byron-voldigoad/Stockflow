@@ -141,8 +141,24 @@ export class DashboardComponent implements OnInit {
                 user: Array.isArray(m.user) ? m.user[0] : m.user
             }));
 
-            // 3. Prepare Charts
-            await this.prepareCharts();
+            this.stats = {
+                totalProducts: totalProducts || 0,
+                lowStockProducts: lowStockCount,
+                totalMovementsToday: movementsToday || 0,
+                stockValue: 0
+            };
+            this.lowStockProducts = lowStockDisplay || [];
+
+            // Map to fix Array vs Object issue from Supabase
+            this.recentMovements = (recent || []).map((m: any) => ({
+                ...m,
+                product: Array.isArray(m.product) ? m.product[0] : m.product,
+                user: Array.isArray(m.user) ? m.user[0] : m.user
+            }));
+
+            // 3. Prepare Charts (Initial Load)
+            await this.prepareDoughnutChart();
+            await this.updateLineChart('7d');
 
         } catch (error) {
             console.error('Error loading dashboard:', error);
@@ -151,7 +167,7 @@ export class DashboardComponent implements OnInit {
         }
     }
 
-    async prepareCharts() {
+    async prepareDoughnutChart() {
         // Doughnut: Category Distribution
         const { data: products } = await this.supabase.supabase
             .from('products')
@@ -160,7 +176,6 @@ export class DashboardComponent implements OnInit {
         if (products) {
             const categoryCounts: { [key: string]: number } = {};
             products.forEach((p: any) => {
-                // Handle category array/object ambiguity
                 const catData = Array.isArray(p.category) ? p.category[0] : p.category;
                 const catName = catData?.name || 'Non classé';
                 categoryCounts[catName] = (categoryCounts[catName] || 0) + 1;
@@ -176,34 +191,71 @@ export class DashboardComponent implements OnInit {
                 }]
             };
         }
+    }
 
-        // Line Chart: Movements per day (Last 7 days)
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    currentRange: '7d' | '30d' | '1y' = '7d';
+
+    async updateLineChart(range: '7d' | '30d' | '1y') {
+        this.currentRange = range;
+
+        const now = new Date();
+        let startDate = new Date();
+        let labelFormat: 'day' | 'month' = 'day';
+
+        if (range === '7d') {
+            startDate.setDate(now.getDate() - 7);
+        } else if (range === '30d') {
+            startDate.setDate(now.getDate() - 30);
+        } else if (range === '1y') {
+            startDate = new Date(now.getFullYear(), 0, 1); // Jan 1st of current year
+            labelFormat = 'month';
+        }
 
         const { data: movements } = await this.supabase.supabase
             .from('stock_movements')
             .select('created_at, type')
-            .gte('created_at', sevenDaysAgo.toISOString());
+            .gte('created_at', startDate.toISOString())
+            .order('created_at', { ascending: true });
 
         if (movements) {
-            const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
             const labels: string[] = [];
             const dataIn: number[] = [];
             const dataOut: number[] = [];
 
-            // Initialize last 7 days
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                labels.push(days[d.getDay()]); // e.g. "Lun"
+            if (labelFormat === 'day') {
+                // Generate labels for each day in range
+                const daysCount = range === '7d' ? 7 : 30;
+                // We want to show past X days up to today
+                for (let i = daysCount - 1; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    const dayLabel = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }); // Ven 24
+                    labels.push(dayLabel);
 
-                // Count for this day
-                const dayStr = d.toISOString().split('T')[0];
-                const movesOnDay = movements.filter(m => m.created_at.startsWith(dayStr));
+                    const dayStr = d.toISOString().split('T')[0];
+                    const movesOnDay = movements.filter(m => m.created_at.startsWith(dayStr));
 
-                dataIn.push(movesOnDay.filter(m => m.type === 'IN').length);
-                dataOut.push(movesOnDay.filter(m => m.type === 'OUT').length);
+                    dataIn.push(movesOnDay.filter(m => m.type === 'IN').length);
+                    dataOut.push(movesOnDay.filter(m => m.type === 'OUT').length);
+                }
+            } else {
+                // Yearly (Monthly aggregation)
+                const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+                const currentMonth = now.getMonth();
+
+                // Show months from Jan to current
+                for (let i = 0; i <= currentMonth; i++) {
+                    labels.push(months[i]);
+
+                    // Filter moves in this month of current year
+                    const movesInMonth = movements.filter(m => {
+                        const d = new Date(m.created_at);
+                        return d.getMonth() === i && d.getFullYear() === now.getFullYear();
+                    });
+
+                    dataIn.push(movesInMonth.filter(m => m.type === 'IN').length);
+                    dataOut.push(movesInMonth.filter(m => m.type === 'OUT').length);
+                }
             }
 
             this.lineChartData = {
@@ -212,16 +264,18 @@ export class DashboardComponent implements OnInit {
                     {
                         data: dataIn,
                         label: 'Entrées',
-                        borderColor: '#10b981',
+                        borderColor: '#10b981', // Emerald 500
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         fill: true,
+                        tension: 0.4
                     },
                     {
                         data: dataOut,
                         label: 'Sorties',
-                        borderColor: '#ef4444',
+                        borderColor: '#ef4444', // Red 500
                         backgroundColor: 'rgba(239, 68, 68, 0.1)',
                         fill: true,
+                        tension: 0.4
                     }
                 ]
             };

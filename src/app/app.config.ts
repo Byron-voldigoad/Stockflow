@@ -8,7 +8,7 @@ import localeFr from '@angular/common/locales/fr';
 registerLocaleData(localeFr);
 
 function initializeApp(authService: AuthService) {
-  return () => authService.loadSession();
+  return () => authService.loadSession().catch(err => console.error('App Init Error:', err));
 }
 
 export const appConfig: ApplicationConfig = {

@@ -93,7 +93,28 @@
             <div class="mb-6 flex items-center justify-between">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Activité Stock</h3>
-                    <p class="text-sm text-slate-500">Entrées vs Sorties (7 derniers jours)</p>
+                    <p class="text-sm text-slate-500">
+                        @if (currentRange === '7d') { Entrées vs Sorties (7 derniers jours) }
+                        @else if (currentRange === '30d') { Entrées vs Sorties (30 derniers jours) }
+                        @else { Entrées vs Sorties (Cette année) }
+                    </p>
+                </div>
+                <div class="flex bg-slate-100 rounded-lg p-1">
+                    <button (click)="updateLineChart('7d')" [class.bg-white]="currentRange === '7d'"
+                        [class.shadow-sm]="currentRange === '7d'" [class.text-slate-900]="currentRange === '7d'"
+                        class="px-3 py-1 text-xs font-semibold text-slate-500 rounded-md transition-all hover:text-slate-900">
+                        7J
+                    </button>
+                    <button (click)="updateLineChart('30d')" [class.bg-white]="currentRange === '30d'"
+                        [class.shadow-sm]="currentRange === '30d'" [class.text-slate-900]="currentRange === '30d'"
+                        class="px-3 py-1 text-xs font-semibold text-slate-500 rounded-md transition-all hover:text-slate-900">
+                        30J
+                    </button>
+                    <button (click)="updateLineChart('1y')" [class.bg-white]="currentRange === '1y'"
+                        [class.shadow-sm]="currentRange === '1y'" [class.text-slate-900]="currentRange === '1y'"
+                        class="px-3 py-1 text-xs font-semibold text-slate-500 rounded-md transition-all hover:text-slate-900">
+                        1 An
+                    </button>
                 </div>
             </div>
             <div class="flex-1 w-full min-h-[300px]">

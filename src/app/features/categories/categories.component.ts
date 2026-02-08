@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../core/services/supabase.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { Category } from '../../core/models/category.model';
 
 @Component({
@@ -17,11 +18,37 @@ export class CategoriesComponent implements OnInit {
     isLoading = true;
 
     editingCategoryId: string | null = null;
+    currentUserRole: string | null = null;
 
-    constructor(private supabase: SupabaseService) { }
+    constructor(private supabase: SupabaseService, private authService: AuthService) { }
 
     async ngOnInit() {
-        await this.loadCategories();
+        await Promise.all([this.loadCategories(), this.loadUserRole()]);
+    }
+
+    async loadUserRole() {
+        try {
+            const user = this.authService.user;
+            if (user) {
+                const { data } = await this.supabase.supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', user.id)
+                    .single();
+                this.currentUserRole = data?.role || null;
+            }
+        } catch (error) {
+            console.error('Error loading user role:', error);
+        }
+    }
+
+    // Filter
+    searchQuery = '';
+
+    get filteredCategories() {
+        return this.categories.filter(c =>
+            c.name.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
     }
 
     async loadCategories() {
@@ -30,6 +57,7 @@ export class CategoriesComponent implements OnInit {
             const { data, error } = await this.supabase.supabase
                 .from('categories')
                 .select('*')
+                .is('deleted_at', null) // Soft Delete Filter
                 .order('name');
 
             if (error) throw error;
@@ -83,12 +111,13 @@ export class CategoriesComponent implements OnInit {
     }
 
     async deleteCategory(id: string) {
-        if (!confirm('Êtes-vous sûr ? Supprimer une catégorie peut affecter les produits liés.')) return;
+        if (!confirm('Êtes-vous sûr ? Cette catégorie sera archivée. (Les produits liés resteront mais sans catégorie visible)')) return;
 
         try {
+            // Soft Delete
             const { error } = await this.supabase.supabase
                 .from('categories')
-                .delete()
+                .update({ deleted_at: new Date() })
                 .eq('id', id);
 
             if (error) throw error;

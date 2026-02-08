@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -9,13 +9,17 @@ interface UserProfile {
     email: string;
     full_name: string;
     role: 'admin' | 'manager' | 'consultant';
+    avatar_url?: string;
     created_at: string;
+    last_sign_in_at?: string;
+    is_active?: boolean;
+    email_confirmed_at?: string;
 }
 
 @Component({
     selector: 'app-users',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule],
     templateUrl: './users.component.html',
     styleUrl: './users.component.css'
 })
@@ -24,6 +28,19 @@ export class UsersComponent implements OnInit {
     isLoading = true;
     showModal = false;
     currentUserRole: string | null = null;
+
+    // Filters
+    searchQuery = '';
+    selectedRole = '';
+
+    get filteredUsers() {
+        return this.users.filter(u => {
+            const matchesSearch = (u.full_name || '').toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                u.email.toLowerCase().includes(this.searchQuery.toLowerCase());
+            const matchesRole = this.selectedRole ? u.role === this.selectedRole : true;
+            return matchesSearch && matchesRole;
+        });
+    }
 
     userForm: FormGroup;
 
@@ -41,10 +58,9 @@ export class UsersComponent implements OnInit {
     }
 
     async ngOnInit() {
-        await Promise.all([
-            this.loadUsers(),
-            this.loadCurrentUserRole()
-        ]);
+        // Load role first to decide which query to run
+        await this.loadCurrentUserRole();
+        await this.loadUsers();
     }
 
     async loadCurrentUserRole() {
@@ -63,13 +79,18 @@ export class UsersComponent implements OnInit {
     async loadUsers() {
         this.isLoading = true;
         try {
-            const { data, error } = await this.supabase.supabase
-                .from('profiles')
-                .select('*')
-                .order('created_at', { ascending: false });
+            let data: UserProfile[] = [];
+            let error;
+
+            // Always fetch full list via RPC to get auth details (last_sign_in, etc.)
+            // The RPC is now accessible to all roles (admin, manager, consultant)
+            const response = await this.supabase.supabase
+                .rpc('get_admin_users_list');
+            data = response.data || [];
+            error = response.error;
 
             if (error) throw error;
-            this.users = data || [];
+            this.users = data;
         } catch (error) {
             console.error('Error loading users:', error);
         } finally {
@@ -133,6 +154,26 @@ export class UsersComponent implements OnInit {
             await this.loadUsers();
         } catch (error) {
             console.error('Error updating role:', error);
+        }
+    }
+
+    async verifyUser(userId: string) {
+        if (this.currentUserRole !== 'admin') return;
+
+        if (!confirm("Voulez-vous valider manuellement cet utilisateur ?")) return;
+
+        try {
+            const { error } = await this.supabase.supabase.rpc('admin_confirm_user_email', {
+                target_user_id: userId
+            });
+
+            if (error) throw error;
+
+            alert("Utilisateur validé avec succès !");
+            await this.loadUsers();
+        } catch (error: any) {
+            console.error('Error verifying user:', error);
+            alert("Erreur lors de la validation : " + error.message);
         }
     }
 

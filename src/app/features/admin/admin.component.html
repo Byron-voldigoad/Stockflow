@@ -1,0 +1,158 @@
+<div class="space-y-8 animate-fade-in-up pb-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Administration</h1>
+            <p class="text-slate-500 mt-1">Supervision, Audit et Sécurité</p>
+        </div>
+    </div>
+
+    <!-- Tabs & Actions -->
+    <div class="flex flex-col md:flex-row gap-4 justify-between items-end md:items-center">
+        <div class="flex space-x-1 bg-slate-100 p-1 rounded-xl w-fit">
+            <button (click)="activeTab = 'audit'" [class.bg-white]="activeTab === 'audit'"
+                [class.shadow-sm]="activeTab === 'audit'"
+                class="px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                [class.text-slate-900]="activeTab === 'audit'" [class.text-slate-500]="activeTab !== 'audit'">
+                Journal d'Audit
+            </button>
+            <button (click)="activeTab = 'trash'" [class.bg-white]="activeTab === 'trash'"
+                [class.shadow-sm]="activeTab === 'trash'"
+                class="px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200"
+                [class.text-slate-900]="activeTab === 'trash'" [class.text-slate-500]="activeTab !== 'trash'">
+                Corbeille ({{ trashItems.length }})
+            </button>
+        </div>
+
+        @if(activeTab === 'audit') {
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <span class="material-icons-outlined absolute left-3 top-2.5 text-slate-400 text-sm">search</span>
+                <input type="text" [(ngModel)]="searchUser" (input)="loadData()"
+                    placeholder="Chercher un utilisateur..."
+                    class="pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none w-48 transition-all">
+            </div>
+            <select [(ngModel)]="filterAction" (change)="loadData()"
+                class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none focus:border-primary-500 cursor-pointer">
+                <option value="">Toutes les actions</option>
+                <option value="LOGIN">Connexion</option>
+                <option value="LOGOUT">Déconnexion</option>
+                <option value="CREATE">Création</option>
+                <option value="UPDATE">Modification</option>
+                <option value="SOFT_DELETE">Suppression</option>
+                <option value="RESTORE">Restauration</option>
+            </select>
+            <button (click)="refresh()"
+                class="p-2 bg-white border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 hover:text-primary-600 transition-colors"
+                title="Actualiser">
+                <span class="material-icons-outlined {{ isLoading ? 'animate-spin' : '' }}">refresh</span>
+            </button>
+        </div>
+        }
+    </div>
+
+    <!-- Content -->
+    @if (activeTab === 'audit') {
+    <div class="glass-card overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Historique des Actions Admin</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold">
+                    <tr>
+                        <th class="px-6 py-4 text-left">Date</th>
+                        <th class="px-6 py-4 text-left">Utilisateur</th>
+                        <th class="px-6 py-4 text-left">Action</th>
+                        <th class="px-6 py-4 text-left">Cible</th>
+                        <th class="px-6 py-4 text-left">Détails</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @for (log of auditLogs; track log.id) {
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-slate-500 font-mono">
+                            {{ log.created_at | date:'short' }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                    {{ log.user?.full_name?.charAt(0) || '?' }}
+                                </div>
+                                <span class="text-sm font-medium text-slate-900">{{ log.user?.full_name || 'Système'
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                [ngClass]="{
+                                            'bg-blue-100 text-blue-800': log.action === 'CREATE',
+                                            'bg-yellow-100 text-yellow-800': log.action === 'UPDATE',
+                                            'bg-red-100 text-red-800': log.action === 'SOFT_DELETE' || log.action === 'DELETE',
+                                            'bg-green-100 text-green-800': log.action === 'RESTORE',
+                                            'bg-purple-100 text-purple-800': log.action.includes('ROLE'),
+                                            'bg-orange-100 text-orange-800': log.action.includes('USER')
+                                        }">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            {{ log.entity }}
+                        </td>
+                        <td class="px-6 py-4 text-xs font-mono text-slate-400 truncate max-w-[200px]"
+                            [title]="log.details | json">
+                            {{ log.details | json }}
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-slate-400">Aucun log enregistré.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+
+    @if (activeTab === 'trash') {
+    <div class="glass-card overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Éléments Archivés (Restaurables)</h3>
+            <p class="text-sm text-slate-500">Ces éléments sont masqués mais présents en base.</p>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            @for (item of trashItems; track item.id) {
+            <div class="p-4 hover:bg-slate-50 transition-colors flex items-center justify-between group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-slate-100 text-slate-400">
+                        <span class="material-icons-outlined">
+                            {{ item.table === 'products' ? 'inventory_2' : 'category' }}
+                        </span>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900">{{ item.name || 'Sans nom' }}</h4>
+                        <p class="text-xs text-slate-500">
+                            {{ item.table | titlecase }} • Supprimé le {{ item.deleted_at | date:'medium' }}
+                        </p>
+                    </div>
+                </div>
+                <button (click)="restoreItem(item)"
+                    class="text-sm font-medium text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                    <span class="material-icons-outlined text-sm">replay</span>
+                    Restaurer
+                </button>
+            </div>
+            } @empty {
+            <div class="p-12 text-center flex flex-col items-center">
+                <span class="material-icons-outlined text-4xl text-slate-300 mb-2">delete_outline</span>
+                <p class="text-slate-500">La corbeille est vide.</p>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

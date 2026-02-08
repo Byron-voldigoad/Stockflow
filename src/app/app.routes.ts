@@ -44,6 +44,15 @@ export const routes: Routes = [
                 path: 'settings',
                 loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
             },
+            {
+                path: 'profile',
+                loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+            },
+            {
+                path: 'admin',
+                loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
+                // Guard logic can be handled inside component or via route guard if exported
+            },
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]
     },

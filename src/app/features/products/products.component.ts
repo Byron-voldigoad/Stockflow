@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { Category } from '../../core/models/category.model';
@@ -20,7 +20,7 @@ interface Product {
 @Component({
     selector: 'app-products',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule],
     templateUrl: './products.component.html',
     styleUrl: './products.component.css'
 })
@@ -33,6 +33,8 @@ export class ProductsComponent implements OnInit {
     editingProductId: string | null = null;
 
     productForm: FormGroup;
+
+    currentUserRole: string | null = null;
 
     constructor(
         private supabase: SupabaseService,
@@ -50,7 +52,23 @@ export class ProductsComponent implements OnInit {
     }
 
     async ngOnInit() {
-        await Promise.all([this.loadProducts(), this.loadCategories()]);
+        await Promise.all([this.loadProducts(), this.loadCategories(), this.loadUserRole()]);
+    }
+
+    async loadUserRole() {
+        try {
+            const user = this.authService.user;
+            if (user) {
+                const { data } = await this.supabase.supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', user.id)
+                    .single();
+                this.currentUserRole = data?.role || null;
+            }
+        } catch (error) {
+            console.error('Error loading user role:', error);
+        }
     }
 
     async loadCategories() {
@@ -67,6 +85,19 @@ export class ProductsComponent implements OnInit {
         }
     }
 
+    // Filter props
+    searchQuery = '';
+    selectedCategoryId = '';
+
+    get filteredProducts() {
+        return this.products.filter(p => {
+            const matchesSearch = p.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                p.sku.toLowerCase().includes(this.searchQuery.toLowerCase());
+            const matchesCategory = this.selectedCategoryId ? p.category_id === this.selectedCategoryId : true;
+            return matchesSearch && matchesCategory;
+        });
+    }
+
     async loadProducts() {
         this.isLoading = true;
         try {
@@ -76,6 +107,7 @@ export class ProductsComponent implements OnInit {
                     *,
                     category:categories(name)
                 `)
+                .is('deleted_at', null) // Soft Delete Filter
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
@@ -158,13 +190,20 @@ export class ProductsComponent implements OnInit {
     }
 
     async deleteProduct(id: string) {
-        if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return;
+        if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ? (Il sera archivé)')) return;
 
         try {
-            await this.supabase.supabase.from('products').delete().eq('id', id);
+            // Soft Delete
+            const { error } = await this.supabase.supabase
+                .from('products')
+                .update({ deleted_at: new Date() })
+                .eq('id', id);
+
+            if (error) throw error;
             await this.loadProducts();
         } catch (error) {
             console.error('Error deleting product:', error);
+            alert('Erreur lors de la suppression.');
         }
     }
 }
